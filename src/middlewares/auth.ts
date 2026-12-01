@@ -11,9 +11,10 @@
 
 import { NextFunction, Request, Response } from "express";
 import * as core from "express-serve-static-core";
-import { User } from "../generated/prisma/client.ts";
+import { RoleType, User } from "../generated/prisma/client.ts";
 import jwtUtility from "../utils/jwt/jwtUtility.ts";
 import userService from "../services/userService.ts";
+import jwt from "jsonwebtoken";
 
 // Request를 상속 시키기 위해 @types/express-serve-static-core 라는 보조 패키지를 devDependencies에 설치하고
 // <> (제네릭)를 붙여줄 필요 있음
@@ -66,5 +67,33 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
         req.user = user;
 
         next();
-    } catch (error) {}
+    } catch (error) {
+        if (error instanceof jwt.TokenExpiredError) {
+            res.status(401).json({ message: "토큰이 만료되었습니다. 다시 로그인해주세요." });
+            return;
+        }
+        if (error instanceof jwt.JsonWebTokenError) {
+            res.status(401).json({
+                message: "유효하지 않은 토큰 형식입니다. 다시 로그인해주세요.",
+            });
+        }
+        res.status(500).json({ message: "인증 처리 중 서버 에러가 발생되었습니다." });
+    }
 };
+
+// 관리자인지를 확인하는 미들웨어 <- authenticate의 바로 다음에 나와야 되는 녀석
+const requiredAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+        res.status(401).json({ message: "인증 정보가 없습니다. 먼저 로그인 해주세요." });
+        return;
+    }
+    if (req.user.role !== RoleType.ADMIN) {
+        res.status(403).json({ message: "해당 기능에 접근할 수 있는 관리자 권한이 없습니다." });
+        return;
+    }
+    next();
+};
+
+
+
+// 사용자인지를 확인하는 미들웨어
