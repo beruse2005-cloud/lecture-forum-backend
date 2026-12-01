@@ -37,9 +37,6 @@ app.use("/user", userRouter);
 app.use("/admin", adminRouter);
 
 
-
-
-
 // ----------------- Express 구동 부 --------------------
 
 // 환경 변수 중 key가 PORT인 값을 가져오되,
