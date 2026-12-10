@@ -97,11 +97,9 @@ model Post {
   // 인덱스(INDEX) <- 색인을 만들어서 빠르게 검색하기 위한 장치
   //                 기본적으로 PrimaryKey는 검색 대상이 되기 때문에 기본 설정 되어있음
 
-  //   
-
   // @@index([userId, categoryId])     => WHERE userId = ? AND categoryId = ?
-  @@index([userId]) // => WHERE userId = ?
-  @@index([categoryId]) // => WHERE categoryId = ?
+  @@index([userId])         // => WHERE userId = ?
+  @@index([categoryId])     // => WHERE categoryId = ?
 
   // 데이터베이스의 성능 - 최적화 라는 이야기는 '검색을 얼마나 빨리 해오느냐'
   // 내 프로그램에서 빈번하게 사용되는 조건(WHERE)을 파악하고 알맞은 INDEX를 걸어주는 것
