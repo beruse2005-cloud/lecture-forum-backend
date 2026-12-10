@@ -4,6 +4,7 @@ import cors from "cors";
 import userRouter from "./routes/userRouter.ts";
 import adminRouter from "./routes/admin/adminRouter.ts";
 import categoryRouter from "./routes/categoryRouter.ts";
+import postRouter from "./routes/postRouter.ts";
 
 // 환경설정 파일을 불러오는 도구가 필요함 => 그래서 설치한게 dotenv 패키지
 // 환경설정 파일을 불러오는 dotenv 패키지 호출
@@ -29,16 +30,14 @@ app.use(express.urlencoded({ extended: true }));
 // cors({ origin: "주소" }) 를 통해 특정 주소에 대해서만 허용 증명을 할 수 있음
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
-
 // 이 앱에 Request가 들어올 때의 경로를 읽어서
 // 첫번째 매개변수의 값인 '/user'로 시작하면, 두번째 매개변수의 파일로 Routing시킴
 app.use("/user", userRouter);
 app.use("/category", categoryRouter);
-app.use("/post")
+app.use("/post", postRouter);
 
 // 관리자가 사용해야 하는 라우팅 등록
 app.use("/admin", adminRouter);
-
 
 // ----------------- Express 구동 부 --------------------
 
