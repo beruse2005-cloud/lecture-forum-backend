@@ -3,7 +3,24 @@ import prisma from "../config/prisma.ts";
 
 const getPostById = async (id: number) => {
     return await prisma.post.findUnique({
-        where: { id },
+        where: {
+            id,
+            deletedAt: null
+        },
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickname: true
+                }
+            },
+            category: {
+                select: {
+                    id: true,
+                    name: true,
+                }
+            }
+        }
     });
 };
 
@@ -28,15 +45,15 @@ const getPostList = async (categoryId: number | undefined, page: number, size: n
                 select: {
                     id: true,
                     nickname: true,
-                }
+                },
             },
             category: {
                 select: {
                     id: true,
                     name: true,
-                }
-            }
-        }
+                },
+            },
+        },
     });
 
     const total = await prisma.post.count({
@@ -63,6 +80,20 @@ const updatePost = async (id: number, data: PostUpdateInput) => {
         where: {
             id,
         },
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickname: true,
+                }
+            },
+            category: {
+                select: {
+                    id: true,
+                    name: true,
+                }
+            }
+        }
     });
 };
 
