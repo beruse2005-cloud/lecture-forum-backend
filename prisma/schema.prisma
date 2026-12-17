@@ -50,8 +50,9 @@ model User {
   gender      GenderType
   role        RoleType   @default(USER)
 
-  posts Post[] // User가 부모이고(1), Post가 자식(N)
-  votes Vote[]
+  posts   Post[] // User가 부모이고(1), Post가 자식(N)
+  votes   Vote[]
+  replies Reply[]
 }
 
 model Category {
@@ -87,9 +88,10 @@ model Post {
   // Prisma가 자동으로 userId 칼럼을 읽어서 덧붙여주는 가상 칼럼
   // fields에 들어가는 배열값 : 관계를 맺고 있는 테이블에서 조회해야 하는 PK 값이 기록된 칼럼
   // references에 들어가는 배열값 : fields의 값으로 찾아봐야되는 부모 칼럼
-  user       User      @relation(fields: [userId], references: [id])
-  categoryId Int?
-  category   Category? @relation(fields: [categoryId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+  replies    Reply[]
 
   // 앞으로 부모 테이블인 user 또는 category의 데이터를 조회할 때,
   // 굉-장히 빈번하게 post 테이블의 데이터도 'WHERE userId = ?' 또는 'WHERE categoryId = ?'가
@@ -127,4 +129,20 @@ model Vote {
   @@unique([userId, postId])
   @@index([postId])
   @@index([userId])
+}
+
+model Reply {
+  id        Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  content   String    @db.Text
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+  postId Int
+  post   Post @relation(fields: [postId], references: [id])
+
+  @@index([userId])
+  @@index([postId])
 }
